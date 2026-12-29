@@ -36,11 +36,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material3.AlertDialog
@@ -951,7 +951,7 @@ private fun AboutClickableRow(
                 color = if (highlightValue) accent else tokens.textPrimary,
             )
             Icon(
-                imageVector = if (showExternalIcon) Icons.Default.OpenInNew else Icons.Default.ChevronRight,
+                imageVector = if (showExternalIcon) Icons.AutoMirrored.Filled.OpenInNew else Icons.Default.ChevronRight,
                 contentDescription = null,
                 tint = tokens.textSecondary.copy(alpha = 0.65f),
                 modifier = Modifier.size(if (showExternalIcon) 15.dp else 18.dp),

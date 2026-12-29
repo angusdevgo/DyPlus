@@ -46,35 +46,35 @@ enum class UpdateMirror(
         label = "智能自动（优选加速节点）",
         shortLabel = "智能自动",
         prefix = "",
-        description = "按顺序自动尝试多条国内加速节点与官方直连",
+        description = "按速度优先自动尝试多条国内加速节点与官方直连",
+    ),
+    V6_GH_PROXY(
+        id = "v6_gh_proxy",
+        label = "加速节点 1 · v6.gh-proxy.org",
+        shortLabel = "节点 1 (优选)",
+        prefix = "https://v6.gh-proxy.org/",
+        description = "实测低延迟主干加速节点",
+    ),
+    GH_PROXY_ORG(
+        id = "gh_proxy_org",
+        label = "加速节点 2 · gh-proxy.org",
+        shortLabel = "gh-proxy.org",
+        prefix = "https://gh-proxy.org/",
+        description = "高速稳定国内镜像",
     ),
     GH_PROXY(
         id = "gh_proxy",
-        label = "加速节点 1 · gh-proxy.com",
-        shortLabel = "gh-proxy",
+        label = "加速节点 3 · gh-proxy.com",
+        shortLabel = "gh-proxy.com",
         prefix = "https://gh-proxy.com/",
-        description = "稳定国内加速镜像",
+        description = "通用国内加速镜像",
     ),
     HK_GH_PROXY(
         id = "hk_gh_proxy",
-        label = "加速节点 2 · hk.gh-proxy.com",
+        label = "加速节点 4 · hk.gh-proxy.com",
         shortLabel = "HK 节点",
         prefix = "https://hk.gh-proxy.com/",
         description = "香港边缘加速节点",
-    ),
-    GHFAST(
-        id = "ghfast",
-        label = "加速节点 3 · ghfast.top",
-        shortLabel = "ghfast",
-        prefix = "https://ghfast.top/",
-        description = "高速备用加速镜像",
-    ),
-    GHPROXY_NET(
-        id = "ghproxy_net",
-        label = "加速节点 4 · ghproxy.net",
-        shortLabel = "ghproxy.net",
-        prefix = "https://ghproxy.net/",
-        description = "社区备用加速镜像",
     ),
     DIRECT(
         id = "direct",
@@ -93,10 +93,10 @@ enum class UpdateMirror(
         fun fromId(id: String): UpdateMirror = entries.firstOrNull { it.id == id } ?: AUTO
 
         val concreteMirrors: List<UpdateMirror> = listOf(
+            V6_GH_PROXY,
+            GH_PROXY_ORG,
             GH_PROXY,
             HK_GH_PROXY,
-            GHFAST,
-            GHPROXY_NET,
             DIRECT,
         )
     }
@@ -164,7 +164,7 @@ class AppUpdater(
 
     val currentVersionName: String = runCatching {
         appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
-    }.getOrNull().orEmpty().ifBlank { "1.0.0" }
+    }.getOrNull().orEmpty().ifBlank { "0.0.2" }
 
     private val _uiState = MutableStateFlow(
         AppUpdateUiState(
@@ -536,7 +536,7 @@ class AppUpdater(
     private fun fetchReleaseFromHtmlFallback(preferredMirror: UpdateMirror): ReleaseInfo? {
         val rawLatestUrl = "$GITHUB_REPO_URL/releases/latest"
         val mirrors = if (preferredMirror == UpdateMirror.AUTO || preferredMirror == UpdateMirror.DIRECT) {
-            listOf(UpdateMirror.GH_PROXY, UpdateMirror.HK_GH_PROXY, UpdateMirror.GHFAST)
+            listOf(UpdateMirror.V6_GH_PROXY, UpdateMirror.GH_PROXY_ORG, UpdateMirror.GH_PROXY)
         } else {
             listOf(preferredMirror)
         }
