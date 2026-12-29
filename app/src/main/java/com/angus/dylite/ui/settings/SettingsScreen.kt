@@ -808,14 +808,13 @@ private fun AboutSettingsSubPage(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "纯净轻量的第三方抖音客户端",
+                text = "Kotlin · Jetpack Compose · Douyin Web API",
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.textSecondary,
             )
         }
 
-        Spacer(Modifier.height(26.dp))
-        SectionHeader("版本与更新")
+        Spacer(Modifier.height(28.dp))
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column {
                 AboutClickableRow(
@@ -835,68 +834,28 @@ private fun AboutSettingsSubPage(
                 )
                 GlassDivider()
                 AboutClickableRow(
-                    label = "下载加速节点",
+                    label = "加速节点",
                     value = updateState.selectedMirror.shortLabel,
                     highlightValue = false,
                     showExternalIcon = false,
                     onClick = { showMirrorPicker = true },
                 )
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("开源仓库")
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Column {
+                GlassDivider()
                 AboutClickableRow(
-                    label = "GitHub 仓库",
+                    label = "开源仓库",
                     value = "${AppUpdater.GITHUB_OWNER}/${AppUpdater.GITHUB_REPO}",
                     highlightValue = true,
                     showExternalIcon = true,
                     onClick = { openExternalUrl(AppUpdater.GITHUB_REPO_URL) },
                 )
-                GlassDivider()
-                AboutClickableRow(
-                    label = "版本发布",
-                    value = "GitHub Releases",
-                    highlightValue = false,
-                    showExternalIcon = true,
-                    onClick = { openExternalUrl(AppUpdater.GITHUB_RELEASES_URL) },
-                )
             }
         }
 
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("技术架构")
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Column {
-                AboutSpecRow("开发语言", "Kotlin")
-                GlassDivider()
-                AboutSpecRow("界面框架", "Jetpack Compose · Material 3")
-                GlassDivider()
-                AboutSpecRow("播放引擎", "Media3 ExoPlayer")
-                GlassDivider()
-                AboutSpecRow("接口对接", "Douyin Web API")
-                GlassDivider()
-                AboutSpecRow("画质支持", "4K / 1080P · HEVC / H.264")
-            }
-        }
-
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("应用信息")
-        GlassCard(modifier = Modifier.fillMaxWidth()) {
-            Column {
-                AboutSpecRow("作者", "Angus")
-                GlassDivider()
-                AboutSpecRow("设计体系", "Bloom Grass × Apple Glass")
-            }
-        }
-
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(22.dp))
         Text(
-            text = "仅作客户端体验与技术研究，所有内容均来自抖音网页端。",
+            text = "仅作客户端体验与技术研究，内容均来自抖音网页端。",
             style = MaterialTheme.typography.labelSmall,
-            color = tokens.textSecondary.copy(alpha = 0.65f),
+            color = tokens.textSecondary.copy(alpha = 0.6f),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp),

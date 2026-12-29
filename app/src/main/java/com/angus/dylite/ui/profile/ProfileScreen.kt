@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,6 +93,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import kotlin.math.roundToInt
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -520,14 +523,15 @@ private fun LoggedInProfileContent(
         }
     }
 
-    var headerHeightPx by remember { mutableFloatStateOf(0f) }
+    val statusBarHeightPx = WindowInsets.statusBars.getTop(LocalDensity.current)
+    var maxCollapsePx by remember { mutableFloatStateOf(0f) }
     var headerOffsetPx by remember { mutableFloatStateOf(0f) }
     val collapsingConnection = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 val dy = available.y
-                if (dy < 0f && headerHeightPx > 0f && headerOffsetPx > -headerHeightPx) {
-                    val newOffset = (headerOffsetPx + dy).coerceIn(-headerHeightPx, 0f)
+                if (dy < 0f && maxCollapsePx > 0f && headerOffsetPx > -maxCollapsePx) {
+                    val newOffset = (headerOffsetPx + dy).coerceIn(-maxCollapsePx, 0f)
                     val consumed = newOffset - headerOffsetPx
                     headerOffsetPx = newOffset
                     return Offset(0f, consumed)
@@ -541,8 +545,8 @@ private fun LoggedInProfileContent(
                 source: NestedScrollSource,
             ): Offset {
                 val dy = available.y
-                if (dy > 0f && headerHeightPx > 0f && headerOffsetPx < 0f) {
-                    val newOffset = (headerOffsetPx + dy).coerceIn(-headerHeightPx, 0f)
+                if (dy > 0f && maxCollapsePx > 0f && headerOffsetPx < 0f) {
+                    val newOffset = (headerOffsetPx + dy).coerceIn(-maxCollapsePx, 0f)
                     val consumedY = newOffset - headerOffsetPx
                     headerOffsetPx = newOffset
                     return Offset(0f, consumedY)
@@ -553,40 +557,41 @@ private fun LoggedInProfileContent(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
+        modifier = Modifier.fillMaxSize(),
     ) {
         val accent = MaterialTheme.colorScheme.primary
         val avatarShape = remember { ScallopedCookieShape(lobes = 10, amplitudeFraction = 0.055f) }
-        val headerAlpha = if (headerHeightPx > 0f) {
-            (1f + headerOffsetPx / headerHeightPx).coerceIn(0f, 1f)
+        val headerAlpha = if (maxCollapsePx > 0f) {
+            (1f + headerOffsetPx / maxCollapsePx).coerceIn(0f, 1f)
         } else 1f
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clipToBounds()
-                .layout { measurable, constraints ->
-                    val placeable = measurable.measure(constraints)
-                    val fullH = placeable.height
-                    headerHeightPx = fullH.toFloat()
-                    if (headerOffsetPx < -headerHeightPx) headerOffsetPx = -headerHeightPx
-                    val visibleH = (fullH + headerOffsetPx.roundToInt()).coerceIn(0, fullH)
-                    layout(placeable.width, visibleH) {
-                        placeable.placeRelative(0, headerOffsetPx.roundToInt())
-                    }
-                }
-                .graphicsLayer { alpha = headerAlpha }
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            accent.copy(alpha = 0.18f),
-                            tokens.bgLayer1.copy(alpha = 0.62f),
+                            accent.copy(alpha = 0.20f * headerAlpha),
+                            tokens.bgLayer1.copy(alpha = 0.65f * headerAlpha),
                             tokens.bgBase,
                         )
                     )
                 )
-                .padding(horizontal = 16.dp, vertical = 6.dp),
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints)
+                    val fullH = placeable.height
+                    val minH = statusBarHeightPx.coerceAtMost(fullH)
+                    val collapseRange = (fullH - minH).coerceAtLeast(0).toFloat()
+                    maxCollapsePx = collapseRange
+                    if (headerOffsetPx < -collapseRange) headerOffsetPx = -collapseRange
+                    val visibleH = (fullH + headerOffsetPx.roundToInt()).coerceIn(minH, fullH)
+                    layout(placeable.width, visibleH) {
+                        placeable.placeRelative(0, headerOffsetPx.roundToInt())
+                    }
+                }
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .graphicsLayer { alpha = headerAlpha },
         ) {
             // Top-right action icons: Logout & Settings
             Row(
