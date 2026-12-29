@@ -808,7 +808,7 @@ private fun AboutSettingsSubPage(
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "Kotlin · Jetpack Compose · Douyin Web API",
+                text = "纯净轻量的抖音第三方客户端",
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.textSecondary,
             )
@@ -848,12 +848,14 @@ private fun AboutSettingsSubPage(
                     showExternalIcon = true,
                     onClick = { openExternalUrl(AppUpdater.GITHUB_REPO_URL) },
                 )
+                GlassDivider()
+                AboutSpecRow("作者", "Angus")
             }
         }
 
         Spacer(Modifier.height(22.dp))
         Text(
-            text = "仅作客户端体验与技术研究，内容均来自抖音网页端。",
+            text = "内容均来自抖音网页端，仅供个人学习与体验研究。",
             style = MaterialTheme.typography.labelSmall,
             color = tokens.textSecondary.copy(alpha = 0.6f),
             modifier = Modifier
