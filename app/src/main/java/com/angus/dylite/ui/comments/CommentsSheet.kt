@@ -32,7 +32,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.ModeComment
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -309,11 +309,7 @@ fun CommentsSheet(
                             .weight(1f),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 2.5.dp,
-                            modifier = Modifier.size(30.dp),
-                        )
+                        DyDotLoadingIndicator(size = 46.dp)
                     }
                 }
                 errorMsg != null && comments.isEmpty() -> {
@@ -382,11 +378,7 @@ fun CommentsSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (loading) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(22.dp),
-                                            strokeWidth = 2.dp,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
+                                        DyDotLoadingIndicator(size = 28.dp)
                                     } else {
                                         TextButton(onClick = { loadPage(cursor) }) {
                                             Text("加载更多评论", color = MaterialTheme.colorScheme.primary)
@@ -463,11 +455,7 @@ fun CommentsSheet(
                         enabled = inputText.isNotBlank() && !sending,
                     ) {
                         if (sending) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                            DyDotLoadingIndicator(size = 22.dp)
                         } else {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Send,
@@ -639,11 +627,7 @@ private fun CommentRow(
                             .padding(vertical = 2.dp),
                     ) {
                         if (replyState?.loading == true && !repliesExpanded) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(12.dp),
-                                strokeWidth = 1.5.dp,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                            DyDotLoadingIndicator(size = 16.dp)
                             Spacer(Modifier.width(5.dp))
                             Text(
                                 text = "加载中…",
@@ -709,11 +693,7 @@ private fun CommentRow(
                                 .padding(horizontal = 4.dp, vertical = 4.dp),
                         ) {
                             if (replyState.loading) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(13.dp),
-                                    strokeWidth = 1.5.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                                DyDotLoadingIndicator(size = 18.dp)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     "加载中…",

@@ -36,7 +36,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -534,7 +534,7 @@ fun SearchScreen(
             }
         } else if (loading && results.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 2.5.dp)
+                DyDotLoadingIndicator(size = 48.dp)
             }
         } else if (results.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -588,7 +588,7 @@ fun SearchScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             if (loading) {
-                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                                DyDotLoadingIndicator(size = 28.dp)
                             } else {
                                 TextButton(onClick = { performSearch(activeKeyword.ifBlank { query }, reset = false) }) {
                                     Text("加载更多")

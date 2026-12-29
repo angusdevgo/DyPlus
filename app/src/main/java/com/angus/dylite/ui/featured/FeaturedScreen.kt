@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -292,11 +291,7 @@ fun FeaturedScreen(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     when {
-                                        pageState.loading -> CircularProgressIndicator(
-                                            color = FeaturedAccent,
-                                            strokeWidth = 2.dp,
-                                            modifier = Modifier.size(20.dp),
-                                        )
+                                        pageState.loading -> DyDotLoadingIndicator(size = 28.dp)
                                         pageState.hasMore -> TextButton(
                                             onClick = { loadCategory(pageCategory, reset = false) },
                                         ) {

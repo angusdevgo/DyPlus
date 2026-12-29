@@ -26,7 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -789,11 +789,7 @@ fun SendDanmakuSheet(
                     modifier = Modifier.height(52.dp),
                 ) {
                     if (sending) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = Color(0xFF0E1A15),
-                        )
+                        DyDotLoadingIndicator(size = 22.dp)
                     } else {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,

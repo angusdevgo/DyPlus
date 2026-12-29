@@ -50,7 +50,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -821,7 +821,7 @@ private fun LoggedInProfileContent(
                 when {
                     loading && videos.isEmpty() && !isRefreshing -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 2.5.dp)
+                            DyDotLoadingIndicator(size = 48.dp)
                         }
                     }
                     videos.isEmpty() -> {
@@ -878,11 +878,7 @@ private fun LoggedInProfileContent(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     when {
-                                        loading -> CircularProgressIndicator(
-                                            modifier = Modifier.size(20.dp),
-                                            strokeWidth = 2.dp,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
+                                        loading -> DyDotLoadingIndicator(size = 28.dp)
                                         hasMore -> TextButton(onClick = { loadTab(pageTab, reset = false) }) {
                                             Text("加载更多")
                                         }
@@ -1059,7 +1055,7 @@ private fun UserRelationsSheet(
             when {
                 loading && users.isEmpty() -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 2.5.dp)
+                        DyDotLoadingIndicator(size = 48.dp)
                     }
                 }
                 users.isEmpty() -> {
@@ -1143,7 +1139,7 @@ private fun UserRelationsSheet(
                             item(key = "load_more_users") {
                                 Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                                     if (loading) {
-                                        CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                                        DyDotLoadingIndicator(size = 28.dp)
                                     } else {
                                         TextButton(onClick = { load(reset = false) }) { Text("加载更多") }
                                     }

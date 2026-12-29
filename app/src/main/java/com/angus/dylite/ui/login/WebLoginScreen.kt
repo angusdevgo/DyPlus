@@ -47,7 +47,7 @@ import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -752,11 +752,7 @@ fun WebLoginScreen(
                                 horizontalArrangement = Arrangement.Center,
                             ) {
                                 if (!webReady || verifying) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(14.dp),
-                                        strokeWidth = 2.dp,
-                                        color = Color(0xFF7AD6AE),
-                                    )
+                                    DyDotLoadingIndicator(size = 18.dp)
                                     Spacer(Modifier.width(8.dp))
                                 }
                                 Text(
@@ -789,11 +785,7 @@ fun WebLoginScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.5.dp,
-                            color = Color(0xFF7AD6AE),
-                        )
+                        DyDotLoadingIndicator(size = 24.dp)
                         Text(statusText, color = Color.White, style = MaterialTheme.typography.bodyMedium)
                     }
                 }

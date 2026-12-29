@@ -38,7 +38,7 @@ import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.ModeComment
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
-import androidx.compose.material3.CircularProgressIndicator
+import com.angus.dylite.ui.theme.DyDotLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -209,9 +209,8 @@ fun MixCollectionSheet(
             ) {
                 when {
                     loading && episodes.isEmpty() -> {
-                        CircularProgressIndicator(
-                            color = MixAccent,
-                            strokeWidth = 2.4.dp,
+                        DyDotLoadingIndicator(
+                            size = 46.dp,
                             modifier = Modifier.align(Alignment.Center),
                         )
                     }
@@ -379,11 +378,7 @@ fun MixCollectionSheet(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     when {
-                                        loading -> CircularProgressIndicator(
-                                            color = MixAccent,
-                                            strokeWidth = 2.dp,
-                                            modifier = Modifier.size(20.dp),
-                                        )
+                                        loading -> DyDotLoadingIndicator(size = 28.dp)
                                         hasMore -> TextButton(onClick = { loadEpisodes(reset = false) }) {
                                             Text("加载更多剧集", color = MixAccent)
                                         }
