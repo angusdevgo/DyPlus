@@ -164,7 +164,7 @@ class AppUpdater(
 
     val currentVersionName: String = runCatching {
         appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
-    }.getOrNull().orEmpty().ifBlank { "0.0.3" }
+    }.getOrNull().orEmpty().ifBlank { "0.0.4" }
 
     private val _uiState = MutableStateFlow(
         AppUpdateUiState(

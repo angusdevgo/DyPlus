@@ -3,6 +3,7 @@ package com.angus.dylite.core.network
 import android.util.Log
 import com.angus.dylite.core.auth.AuthRepository
 import com.angus.dylite.core.auth.CookieHelper
+import com.angus.dylite.core.location.ChinaCityCatalog
 import com.angus.dylite.core.model.Author
 import com.angus.dylite.core.model.Aweme
 import com.angus.dylite.core.model.AwemeDetailResponse
@@ -404,8 +405,11 @@ class DouyinWebApi(
             params["refresh_index"] = refreshIndex.toString()
             params["filterGids"] = filterGids
             params["pull_type"] = if (refreshIndex > 1) "2" else "0"
-            if (cityCode.isNotBlank()) {
-                params["city"] = cityCode
+            val effectiveCityCode = cityCode.ifBlank {
+                ChinaCityCatalog.findByName(cityName)?.code.orEmpty()
+            }
+            if (effectiveCityCode.isNotBlank()) {
+                params["city"] = effectiveCityCode
             }
             if (cityName.isNotBlank()) {
                 params["city_name"] = cityName

@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.angus.dylite.core.auth.AuthRepository
 import com.angus.dylite.core.location.CityLocationResolver
+import com.angus.dylite.core.location.LocationSource
 import com.angus.dylite.core.location.ResolvedCity
 import com.angus.dylite.core.model.Author
 import com.angus.dylite.core.model.Aweme
@@ -123,18 +125,13 @@ fun FeedScreen(
     )
     val currentTab = availableTabs.getOrElse(horizontalPagerState.currentPage) { availableTabs.first() }
     var lastObservedLoginState by remember { mutableStateOf(isLoggedIn) }
-    var resolvedCity by remember { mutableStateOf<ResolvedCity?>(null) }
+    var resolvedCity by remember { mutableStateOf(CityLocationResolver.getCachedOrPersistedCity(appContext)) }
     var requestedLocationPerm by remember { mutableStateOf(false) }
+    var showCityPicker by remember { mutableStateOf(false) }
+    var locatingCity by remember { mutableStateOf(false) }
     val tabStates = remember(availableTabs) { availableTabs.associateWith { FeedTabState() } }
     val currentState = tabStates.getValue(currentTab)
     var activeCommentAwemeId by remember { mutableStateOf<String?>(null) }
-
-    // Quietly auto-resolve city in background for the Nearby tab
-    LaunchedEffect(availableTabs) {
-        if (FeedTab.NEARBY in availableTabs && resolvedCity == null) {
-            resolvedCity = CityLocationResolver.resolveCity(appContext)
-        }
-    }
 
     fun prefetchCovers(list: List<Aweme>) {
         val loader = SingletonImageLoader.get(appContext)
@@ -283,22 +280,39 @@ fun FeedScreen(
     ) { granted ->
         if (granted) {
             scope.launch {
+                locatingCity = true
                 val updated = CityLocationResolver.resolveCity(appContext, forceRefresh = true)
-                if (updated != null && updated.cityName != resolvedCity?.cityName) {
+                locatingCity = false
+                if (updated != null) {
+                    val changed = updated.cityName != resolvedCity?.cityName
                     resolvedCity = updated
-                    if (currentTab == FeedTab.NEARBY) {
+                    showCityPicker = false
+                    if (currentTab == FeedTab.NEARBY && changed) {
                         loadFeed(FeedTab.NEARBY, reset = true)
                     }
                 }
             }
+        } else {
+            locatingCity = false
         }
     }
 
     // Only auto-load when switching to a tab that has no cached items yet.
+    // Location is strictly on-demand inside Nearby (12h persisted TTL, zero background polling).
     LaunchedEffect(currentTab) {
-        if (currentTab == FeedTab.NEARBY && !requestedLocationPerm && !CityLocationResolver.hasCoarseLocationPermission(appContext)) {
-            requestedLocationPerm = true
-            locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        if (currentTab == FeedTab.NEARBY) {
+            val isManual = resolvedCity?.source == LocationSource.MANUAL
+            if (!isManual) {
+                if (!requestedLocationPerm && !CityLocationResolver.hasCoarseLocationPermission(appContext)) {
+                    requestedLocationPerm = true
+                    locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                } else {
+                    val updated = CityLocationResolver.resolveCity(appContext, forceRefresh = false)
+                    if (updated != null && updated.cityName != resolvedCity?.cityName) {
+                        resolvedCity = updated
+                    }
+                }
+            }
         }
         val state = tabStates.getValue(currentTab)
         if (state.items.isEmpty() && !state.loading) {
@@ -542,8 +556,11 @@ fun FeedScreen(
                             ) {
                                 if (horizontalPagerState.currentPage != tabIndex) {
                                     scope.launch { horizontalPagerState.animateScrollToPage(tabIndex) }
+                                } else if (tab == FeedTab.NEARBY) {
+                                    // Re-tapping the active Nearby tab opens the city picker / relocate sheet.
+                                    showCityPicker = true
                                 } else {
-                                    // Re-tapping the active top tab also triggers a refresh.
+                                    // Re-tapping other active top tabs triggers a refresh.
                                     loadFeed(tab, reset = true)
                                 }
                             }
@@ -554,15 +571,25 @@ fun FeedScreen(
                         } else {
                             tab.label
                         }
-                        Text(
-                            text = displayLabel,
-                            style = TextStyle(
-                                fontSize = if (selected) 16.sp else 15.sp,
-                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (selected) Color.White else Color.White.copy(alpha = 0.62f),
-                                shadow = tabShadow,
-                            ),
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = displayLabel,
+                                style = TextStyle(
+                                    fontSize = if (selected) 16.sp else 15.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (selected) Color.White else Color.White.copy(alpha = 0.62f),
+                                    shadow = tabShadow,
+                                ),
+                            )
+                            if (tab == FeedTab.NEARBY && selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                                    contentDescription = "切换城市",
+                                    tint = Color.White.copy(alpha = 0.85f),
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(4.dp))
                         Box(
                             modifier = Modifier
@@ -590,6 +617,41 @@ fun FeedScreen(
                 awemeId = id,
                 api = api,
                 onDismiss = { activeCommentAwemeId = null },
+            )
+        }
+
+        if (showCityPicker) {
+            CityPickerSheet(
+                currentCity = resolvedCity,
+                locating = locatingCity,
+                onSelectCity = { entry ->
+                    resolvedCity = CityLocationResolver.setManualCity(
+                        context = appContext,
+                        cityName = entry.name,
+                        cityCode = entry.code,
+                    )
+                    showCityPicker = false
+                    loadFeed(FeedTab.NEARBY, reset = true)
+                },
+                onRelocateAuto = {
+                    CityLocationResolver.clearManualCity(appContext)
+                    if (!CityLocationResolver.hasCoarseLocationPermission(appContext)) {
+                        locatingCity = true
+                        locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    } else {
+                        scope.launch {
+                            locatingCity = true
+                            val updated = CityLocationResolver.resolveCity(appContext, forceRefresh = true)
+                            locatingCity = false
+                            if (updated != null) {
+                                resolvedCity = updated
+                                showCityPicker = false
+                                loadFeed(FeedTab.NEARBY, reset = true)
+                            }
+                        }
+                    }
+                },
+                onDismiss = { showCityPicker = false },
             )
         }
     }

@@ -13,7 +13,7 @@
       <img src="https://img.shields.io/github/downloads/angusdevgo/DyPlus/total?style=for-the-badge&color=2E6F56&labelColor=0F2B1F&label=Downloads" alt="Total Downloads">
     </a>
     <a href="LICENSE">
-      <img src="https://img.shields.io/badge/License-AGPL--3.0--or--later-3B7A5E?style=for-the-badge&labelColor=0F2B1F" alt="License">
+      <img src="https://img.shields.io/badge/License-AGPL--3.0-3B7A5E?style=for-the-badge&labelColor=0F2B1F" alt="License">
     </a>
   </p>
 
@@ -171,7 +171,7 @@ app/src/main/java/com/angus/dylite/
 
 ## 许可与声明
 
-本项目基于 [AGPL-3.0-or-later](LICENSE) 协议开源。
+本项目基于 [AGPL-3.0](LICENSE) 协议开源。
 
 > [!IMPORTANT]
 > **免责声明**：本项目与抖音官方无任何关联，所有内容均直接来源于抖音网页端接口，仅供个人学习与客户端体验研究使用。请使用自有账号并遵守相关平台服务条款。
